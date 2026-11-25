@@ -1,0 +1,115 @@
+---
+import '../../../games/solaris-overdrive/style.css';
+import audioJs from '../../../games/solaris-overdrive/audio.js?raw';
+import gameJs from '../../../games/solaris-overdrive/game.js?raw';
+---
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" href="/favicon.ico" />
+  <title>SOLARIS OVERDRIVE — 閃光の横スクロール弾幕STG</title>
+</head>
+<body>
+  <div class="cabinet">
+    <header class="cabinet-header">
+      <div class="brand">
+        <div class="brand-emblem" aria-hidden="true">☀</div>
+        <div>
+          <h1>SOLARIS OVERDRIVE</h1>
+          <p class="brand-sub">WIDESCREEN HYPER ARCADE SHOOTER</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button id="muteBtn" class="btn-hud" title="Mute / Unmute (M)">🔊 SOUND ON</button>
+        <label class="vol-group" title="BGM Volume">
+          <span>BGM</span>
+          <input id="bgmSlider" type="range" min="0" max="100" value="65" />
+        </label>
+        <label class="vol-group" title="SE Volume">
+          <span>SE</span>
+          <input id="seSlider" type="range" min="0" max="100" value="80" />
+        </label>
+        <button id="pauseBtn" class="btn-hud" title="Pause (P)">⏸ PAUSE</button>
+      </div>
+    </header>
+
+    <section class="hud-strip" aria-label="Telemetry HUD">
+      <div class="hud-card">
+        <div class="hud-label">
+          <span>SCORE</span>
+          <span id="hudStage" style="color:#38bdf8">STAGE 1</span>
+        </div>
+        <div id="hudScore" class="hud-value mono">000,000,000</div>
+        <div class="hud-sub">HI <span id="hudHiScore" class="mono">000,000,000</span> · <span id="hudStageName">ORBITAL SKYWAY</span></div>
+      </div>
+
+      <div class="hud-card">
+        <div class="hud-label">
+          <span>CHAIN MULTIPLIER</span>
+          <span id="hudMult" style="color:#fbbf24;font-size:13px">×1.0</span>
+        </div>
+        <div class="bar-track"><div id="hudChainBar" class="bar-fill cyan"></div></div>
+        <div id="hudGraze" class="hud-sub">GRAZE 0 · PARRY 0</div>
+      </div>
+
+      <div class="hud-card">
+        <div class="hud-label">
+          <span>WEAPON SYSTEM</span>
+          <span id="hudPowerLv" style="color:#fbbf24">LV.1</span>
+        </div>
+        <div class="weapon-pills">
+          <button id="wpillVulcan" class="wpill active-vulcan" type="button">1:VULCAN</button>
+          <button id="wpillLaser" class="wpill" type="button">2:LASER</button>
+          <button id="wpillDrone" class="wpill" type="button">3:DRONE</button>
+        </div>
+        <div class="hud-sub">切替: [1/2/3] または [Q]</div>
+      </div>
+
+      <div class="hud-card">
+        <div class="hud-label">
+          <span>SHIELD &amp; OVERDRIVE</span>
+          <span id="hudOverdrivePct" style="color:#94a3b8">40%</span>
+        </div>
+        <div id="hudShieldPips" class="shield-pips">
+          <span class="shield-pip"></span>
+          <span class="shield-pip"></span>
+          <span class="shield-pip"></span>
+          <span class="shield-pip"></span>
+          <span class="shield-pip"></span>
+        </div>
+        <div class="bar-track"><div id="hudOverdriveBar" class="bar-fill magenta" style="width:40%"></div></div>
+      </div>
+    </section>
+
+    <main class="screen-bezel">
+      <canvas id="gameCanvas" width="960" height="540"></canvas>
+      <div class="crt-overlay" aria-hidden="true"></div>
+    </main>
+
+    <footer class="controls-bar">
+      <div class="key-hints">
+        <span><kbd>WASD</kbd>/<kbd>↑↓←→</kbd> 移動 (ドラッグ可)</span>
+        <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>/<kbd>Q</kbd> 武装切替</span>
+        <span><kbd>SHIFT</kbd>/<kbd>E</kbd>/右クリック 位相ダッシュ＆弾パリィ</span>
+        <span><kbd>SPACE</kbd>/<kbd>X</kbd> 波動キャノン (50%〜)</span>
+        <span><kbd>P</kbd> ポーズ / <kbd>M</kbd> ミュート</span>
+      </div>
+      <div class="tip-badge">★ 敵弾をダッシュですり抜けると「位相パリィ」で反撃弾＆時間減速！</div>
+    </footer>
+
+    <div class="mobile-bar">
+      <button id="btnMobileDash" class="touch-btn dash" type="button">PHASE DASH</button>
+      <button id="btnMobileWeapon" class="touch-btn weapon" type="button">SWITCH WEAPON</button>
+      <button id="btnMobileCannon" class="touch-btn cannon" type="button">WAVE CANNON</button>
+    </div>
+  </div>
+
+  <script is:inline set:html={audioJs}></script>
+  <script is:inline set:html={gameJs}></script>
+</body>
+</html>
