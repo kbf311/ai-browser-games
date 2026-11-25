@@ -1,0 +1,109 @@
+---
+import '../../../games/aether-valkyrie/style.css';
+import audioJs from '../../../games/aether-valkyrie/audio.js?raw';
+import gameJs from '../../../games/aether-valkyrie/game.js?raw';
+---
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" href="/favicon.ico" />
+  <title>AETHER VALKYRIE — 蒼穹の弾幕シューター</title>
+</head>
+<body>
+  <div class="cabinet">
+    <header class="cabinet-header">
+      <div class="title-badge">
+        <span class="badge-icon">✦</span>
+        <div>
+          <h1>AETHER VALKYRIE</h1>
+          <p class="subtitle">HYPER BULLET-HELL SHOOTER</p>
+        </div>
+      </div>
+      <div class="header-controls">
+        <button id="muteBtn" class="btn-hud" title="Mute / Unmute (M)">🔊 SOUND ON</button>
+        <label class="vol-wrap" title="Master Volume">
+          <span>VOL</span>
+          <input id="volSlider" type="range" min="0" max="100" value="70" />
+        </label>
+        <button id="pauseBtn" class="btn-hud" title="Pause (P)">⏸ PAUSE</button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <div class="side-panel left-panel" aria-label="Mission Status">
+        <div class="panel-card">
+          <div class="panel-label">SCORE</div>
+          <div id="hudScore" class="panel-value mono">000,000,000</div>
+          <div class="panel-sub">HI <span id="hudHiScore" class="mono">000,000,000</span></div>
+        </div>
+        <div class="panel-card">
+          <div class="panel-label">MULTIPLIER & GRAZE</div>
+          <div class="mult-row">
+            <span id="hudMult" class="mult-val">×1.0</span>
+            <span id="hudGraze" class="graze-val">GRAZE 0</span>
+          </div>
+          <div class="bar-track"><div id="hudChainBar" class="bar-fill cyan"></div></div>
+        </div>
+        <div class="panel-card">
+          <div class="panel-label">WEAPON POWER</div>
+          <div id="hudPower" class="panel-value power-val">LV.1</div>
+          <div class="bar-track"><div id="hudPowerBar" class="bar-fill amber"></div></div>
+        </div>
+        <div class="panel-card controls-card">
+          <div class="panel-label">CONTROLS</div>
+          <ul class="key-list">
+            <li><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> 移動</li>
+            <li><kbd>SHIFT</kbd> 低速・集中レーザー</li>
+            <li><kbd>SPACE</kbd> / <kbd>X</kbd> エーテルバースト</li>
+            <li><kbd>Z</kbd> ショット (自動連射中)</li>
+            <li><kbd>P</kbd> ポーズ / <kbd>M</kbd> ミュート</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="screen-bezel">
+        <canvas id="gameCanvas" width="560" height="740"></canvas>
+        <div class="vignette" aria-hidden="true"></div>
+      </div>
+
+      <div class="side-panel right-panel" aria-label="Combat Systems">
+        <div class="panel-card">
+          <div class="panel-label">STAGE</div>
+          <div id="hudStage" class="panel-value stage-val">STAGE 1</div>
+          <div id="hudStageName" class="panel-sub">NEON ORBIT</div>
+        </div>
+        <div class="panel-card">
+          <div class="panel-label">SHIELD / LIVES</div>
+          <div id="hudLives" class="lives-icons">✦ ✦ ✦</div>
+        </div>
+        <div class="panel-card">
+          <div class="panel-label">AETHER BURST (BOMB)</div>
+          <div id="hudBombs" class="bombs-icons">◈ ◈ ◈</div>
+          <div class="panel-label mt-sm">OVERDRIVE CHARGE</div>
+          <div class="bar-track"><div id="hudOverdriveBar" class="bar-fill magenta"></div></div>
+          <div id="hudOverdriveText" class="panel-sub">0%</div>
+        </div>
+        <div class="panel-card">
+          <div class="panel-label">TACTICAL TIPS</div>
+          <p class="tips-text">
+            敵弾にギリギリまで近づくと<strong>GRAZE</strong>が発生し、スコア倍率とバーストゲージが急速チャージ！<br />
+            <kbd>SHIFT</kbd>中の極細コア判定を駆使して弾幕を抜けろ。
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <div class="mobile-controls" id="mobileControls">
+      <button id="btnMobileFocus" class="touch-btn focus-btn">FOCUS</button>
+      <button id="btnMobileBurst" class="touch-btn burst-btn">BURST (BOMB)</button>
+    </div>
+  </div>
+
+  <script is:inline set:html={audioJs}></script>
+  <script is:inline set:html={gameJs}></script>
+</body>
+</html>
