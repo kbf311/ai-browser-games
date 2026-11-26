@@ -1,0 +1,282 @@
+---
+import '../../../games/phantom-manor/style.css';
+import audioJs from '../../../games/phantom-manor/audio.js?raw';
+import dataJs from '../../../games/phantom-manor/data.js?raw';
+import rendererJs from '../../../games/phantom-manor/renderer.js?raw';
+import gameJs from '../../../games/phantom-manor/game.js?raw';
+---
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" href="/favicon.ico" />
+  <title>霧鐘館の怪異 — PHANTOM MANOR ESCAPE</title>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Top Header & Status -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-crest" aria-hidden="true">🔔</div>
+        <div>
+          <div class="brand-title">霧鐘館の怪異</div>
+          <div class="brand-sub">PHANTOM MANOR ESCAPE</div>
+        </div>
+      </div>
+
+      <div class="status-strip">
+        <div class="stat-meter" title="体力（0になると死亡）">
+          <span class="stat-label">HP</span>
+          <div class="meter-track"><div id="hp-bar" class="meter-fill hp" style="width: 100%"></div></div>
+          <span id="hp-num" class="stat-num">100</span>
+        </div>
+
+        <div class="stat-meter" title="正気度（0になると発狂）">
+          <span class="stat-label">SAN</span>
+          <div class="meter-track"><div id="san-bar" class="meter-fill san" style="width: 100%"></div></div>
+          <span id="san-num" class="stat-num">100</span>
+        </div>
+
+        <div id="clock-pill" class="clock-pill" title="午前4:00の鐘が鳴る前に脱出せよ">
+          <span>🕰</span>
+          <span id="clock-text">23:00 / 04:00</span>
+        </div>
+
+        <div class="crest-slots" title="集めた封印紋章（月・太陽・星）">
+          <span id="crest-moon" class="crest-slot" style="color: #78d2ff;">☽</span>
+          <span id="crest-sun" class="crest-slot" style="color: #ffd166;">☀</span>
+          <span id="crest-star" class="crest-slot" style="color: #e59eff;">★</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-save" class="btn-top" title="セーブ">💾 セーブ</button>
+        <button id="btn-load" class="btn-top" title="ロード">📂 ロード</button>
+        <button id="btn-log" class="btn-top" title="履歴ログ">📜 ログ</button>
+        <button id="btn-mute" class="btn-top" title="ミュート切替 (M)">🔊 ON</button>
+        <label class="vol-wrap" title="音量">
+          <span>VOL</span>
+          <input id="vol-slider" type="range" min="0" max="100" value="65" />
+        </label>
+      </div>
+    </header>
+
+    <!-- Main Split Layout -->
+    <div class="main-grid">
+      <!-- Left: Viewport + Message + Commands -->
+      <div class="stage-col">
+        <section class="viewport-frame" aria-label="探索画面">
+          <canvas id="scene-canvas"></canvas>
+
+          <div class="room-banner">
+            <div id="room-floor-tag" class="room-floor-tag">FLOOR 1F</div>
+            <div id="room-name-text" class="room-name-text">玄関ホール</div>
+          </div>
+
+          <div id="threat-badge" class="threat-badge">気配：静か</div>
+          <div id="safe-badge" class="safe-badge">🕯 安全地帯</div>
+
+          <!-- Stalker Encounter Overlay -->
+          <div id="encounter-overlay" class="encounter-overlay hidden">
+            <div class="encounter-card">
+              <div id="encounter-title" class="encounter-title">⚠ 怪異遭遇</div>
+              <p id="encounter-desc" class="encounter-desc"></p>
+              <div id="encounter-actions" class="encounter-actions"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Narrative / Dialogue Window -->
+        <section id="message-box" class="message-box" aria-live="polite">
+          <div class="message-header">
+            <span id="speaker-tag" class="speaker-tag">探索</span>
+            <span class="msg-hint">クリック / Space で送り</span>
+          </div>
+          <div id="message-text" class="message-text"></div>
+          <div id="next-caret" class="next-caret hidden">▼</div>
+        </section>
+
+        <!-- Classic ADV Command Deck -->
+        <section class="command-deck" aria-label="コマンド選択">
+          <div class="verb-grid">
+            <button class="verb-btn" data-verb="move">🚪 移動</button>
+            <button class="verb-btn active" data-verb="inspect">🔍 調べる</button>
+            <button class="verb-btn" data-verb="talk">💬 話す</button>
+            <button class="verb-btn" data-verb="use">🗝 使う</button>
+            <button class="verb-btn" data-verb="listen">👂 聞き耳</button>
+            <button class="verb-btn" data-verb="memo">📖 メモ</button>
+          </div>
+
+          <div class="target-panel">
+            <div class="target-header">
+              <span id="target-title">調べる対象</span>
+            </div>
+            <div id="target-list" class="target-list"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Sidebar: Minimap + Inventory -->
+      <aside class="side-col">
+        <section class="side-card">
+          <div class="side-title">
+            <span>🗺 館の見取り図</span>
+            <div class="floor-tabs">
+              <button class="floor-tab active" data-floor="1F">1F</button>
+              <button class="floor-tab" data-floor="2F">2F</button>
+              <button class="floor-tab" data-floor="B1">B1</button>
+            </div>
+          </div>
+          <div class="minimap-wrap">
+            <canvas id="minimap-canvas"></canvas>
+          </div>
+          <div class="map-legend">
+            <span>金枠：現在地 / 青枠：移動可</span>
+            <span>赤点：怪異の気配</span>
+          </div>
+        </section>
+
+        <section class="side-card">
+          <div class="side-title">
+            <span>🎒 所持品（クリックで詳細・合成）</span>
+          </div>
+          <div id="inv-list" class="inv-list"></div>
+          <div class="inv-detail">
+            <div id="inv-desc" class="inv-desc">アイテムを選択すると詳細が表示されます。</div>
+            <div class="inv-actions">
+              <button id="btn-inv-use" class="inv-act-btn" disabled>🗝 使う</button>
+              <button id="btn-inv-combine" class="inv-act-btn" disabled>🔗 組み合わせ</button>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Title Screen Overlay -->
+  <div id="title-screen" class="overlay-screen">
+    <div class="title-card">
+      <div class="title-kicker">COMMAND HORROR ESCAPE ADVENTURE</div>
+      <h1 class="title-main">霧鐘館の怪異</h1>
+      <div class="title-en">THE MANOR OF PHANTOMS</div>
+      <p class="title-lead">
+        嵐の夜に迷い込んだ古い洋館――背後で正面扉は固く閉ざされた。<br />
+        「移動」「調べる」「話す」「使う」「聞き耳」を駆使し、<br />
+        徘徊する怪異と狂気の闇を退けながら、午前四時の鐘が鳴る前に脱出せよ。
+      </p>
+      <div class="title-features">
+        <div class="feat-box">
+          <strong>10の部屋と暗号謎解き</strong>
+          館中に散らばる手がかりを集め、金庫・オルゴール・鏡の怪異を攻略。
+        </div>
+        <div class="feat-box">
+          <strong>徘徊する怪異と聞き耳</strong>
+          「聞き耳」で気配を探り、聖塩や銀のナイフで怪異の襲撃を生き延びろ。
+        </div>
+        <div class="feat-box">
+          <strong>全6種のマルチエンディング</strong>
+          館の真実と少女リリアの記憶を解き明かせば、真の脱出（TRUE END）へ。
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="btn-new-game" class="btn-primary">🕯 館へ足を踏み入れる</button>
+        <button id="btn-continue" class="btn-secondary" disabled>📂 つづきから再開</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Memo / Clues Modal -->
+  <div id="memo-modal" class="modal-backdrop hidden">
+    <div class="modal-window">
+      <div class="modal-head">
+        <h3>📖 手掛かりメモ帳</h3>
+        <button class="modal-close" data-close-modal="memo-modal">✕</button>
+      </div>
+      <div id="memo-list" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Backlog Modal -->
+  <div id="log-modal" class="modal-backdrop hidden">
+    <div class="modal-window">
+      <div class="modal-head">
+        <h3>📜 行動・会話ログ</h3>
+        <button class="modal-close" data-close-modal="log-modal">✕</button>
+      </div>
+      <div id="log-list" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 4-Digit Safe Dial Puzzle Modal -->
+  <div id="safe-modal" class="modal-backdrop hidden">
+    <div class="modal-window">
+      <div class="modal-head">
+        <h3>🔐 書斎の暗号金庫</h3>
+        <button class="modal-close" data-close-modal="safe-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="safe-panel">
+          <p class="safe-hint">
+            4つのダイヤルを合わせて解錠してください。<br />
+            刻まれた刻印の順番：<strong>【☽ 月 → 🔔 鐘 → ☀ 太陽 → ★ 星】</strong>
+          </p>
+          <div class="dial-row">
+            <div class="dial-unit">
+              <span class="dial-symbol">☽ 月</span>
+              <button class="dial-btn" data-dial="0" data-dir="1">▲</button>
+              <div id="dial-val-0" class="dial-digit">0</div>
+              <button class="dial-btn" data-dial="0" data-dir="-1">▼</button>
+            </div>
+            <div class="dial-unit">
+              <span class="dial-symbol">🔔 鐘</span>
+              <button class="dial-btn" data-dial="1" data-dir="1">▲</button>
+              <div id="dial-val-1" class="dial-digit">0</div>
+              <button class="dial-btn" data-dial="1" data-dir="-1">▼</button>
+            </div>
+            <div class="dial-unit">
+              <span class="dial-symbol">☀ 太陽</span>
+              <button class="dial-btn" data-dial="2" data-dir="1">▲</button>
+              <div id="dial-val-2" class="dial-digit">0</div>
+              <button class="dial-btn" data-dial="2" data-dir="-1">▼</button>
+            </div>
+            <div class="dial-unit">
+              <span class="dial-symbol">★ 星</span>
+              <button class="dial-btn" data-dial="3" data-dir="1">▲</button>
+              <div id="dial-val-3" class="dial-digit">0</div>
+              <button class="dial-btn" data-dial="3" data-dir="-1">▼</button>
+            </div>
+          </div>
+          <div id="safe-msg" class="safe-msg"></div>
+          <div class="btn-row">
+            <button id="btn-safe-submit" class="btn-primary">🔓 解錠を試みる</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ending Overlay -->
+  <div id="ending-screen" class="overlay-screen hidden">
+    <div class="ending-card">
+      <div id="ending-tag" class="ending-tag true">TRUE END</div>
+      <h2 id="ending-title" class="ending-title">夜明けの霧鐘館</h2>
+      <div id="ending-text" class="ending-text"></div>
+      <div id="ending-stats" class="ending-stats"></div>
+      <div class="btn-row">
+        <button id="btn-end-load" class="btn-secondary" disabled>📂 セーブからやり直す</button>
+        <button id="btn-end-retry" class="btn-primary">🔄 最初からプレイ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script is:inline set:html={audioJs}></script>
+  <script is:inline set:html={dataJs}></script>
+  <script is:inline set:html={rendererJs}></script>
+  <script is:inline set:html={gameJs}></script>
+</body>
+</html>
