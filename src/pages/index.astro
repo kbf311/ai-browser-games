@@ -1,116 +1,147 @@
 ---
-import Layout from '../layouts/Layout.astro';
+import Layout from "../layouts/Layout.astro";
 
 const games = [
 	{
-		slug: 'phantom-manor',
-		title: '霧鐘館の怪異 — PHANTOM MANOR ESCAPE',
-		genre: 'HORROR ADVENTURE',
-		description: '怪異が徘徊する洋館からのコマンド選択式脱出アドベンチャー！移動・調べる・話す・使う・聞き耳・アイテム合成を駆使し、暗号と呪いの真相を解き明かして夜明け前に脱出せよ。',
-		badgeClass: 'text-violet-300 bg-violet-400/15 border-violet-400/35',
-		hoverClass: 'hover:border-violet-400 hover:shadow-[0_12px_30px_-12px_rgba(167,139,250,0.45)] focus-visible:border-violet-400',
-		accentTextClass: 'text-violet-300',
-		iconHoverClass: 'group-hover:text-violet-300 group-focus-visible:text-violet-300',
+		slug: "phantom-manor",
+		title: "霧鐘館の怪異 — PHANTOM MANOR ESCAPE",
+		genre: "HORROR ADVENTURE",
+		description:
+			"怪異がはびこる洋館から脱出するコマンド選択式ホラーアドベンチャー。",
+		badgeClass: "text-violet-300 bg-violet-400/15 border-violet-400/35",
+		hoverClass:
+			"hover:border-violet-400 hover:shadow-[0_12px_30px_-12px_rgba(167,139,250,0.45)] focus-visible:border-violet-400",
+		accentTextClass: "text-violet-300",
+		iconHoverClass:
+			"group-hover:text-violet-300 group-focus-visible:text-violet-300",
 	},
 	{
-		slug: 'browser-fps',
-		title: 'NEON BREACH // Browser 3D FPS',
-		genre: '3D FPS',
-		description: 'サイバーアリーナで迫りくるドローン＆メックのウェーブを撃破せよ！3種の武器・ヘッドショット・レーダー搭載の本格3D FPS。',
-		badgeClass: 'text-cyan-300 bg-cyan-400/15 border-cyan-400/35',
-		hoverClass: 'hover:border-cyan-400 hover:shadow-[0_12px_30px_-12px_rgba(34,211,238,0.45)] focus-visible:border-cyan-400',
-		accentTextClass: 'text-cyan-300',
-		iconHoverClass: 'group-hover:text-cyan-300 group-focus-visible:text-cyan-300',
+		slug: "browser-fps",
+		title: "NEON BREACH // Browser 3D FPS",
+		genre: "3D FPS",
+		description: "ドローンやメックと戦うウェーブ制の3D FPS。",
+		badgeClass: "text-cyan-300 bg-cyan-400/15 border-cyan-400/35",
+		hoverClass:
+			"hover:border-cyan-400 hover:shadow-[0_12px_30px_-12px_rgba(34,211,238,0.45)] focus-visible:border-cyan-400",
+		accentTextClass: "text-cyan-300",
+		iconHoverClass:
+			"group-hover:text-cyan-300 group-focus-visible:text-cyan-300",
 	},
 	{
-		slug: 'solaris-overdrive',
-		title: 'SOLARIS OVERDRIVE — 閃光の横スクロール弾幕STG',
-		genre: 'HORIZONTAL SHMUP',
-		description: 'オリジナルシンセBGM・SE・怒涛のエフェクト！3武装切替、敵弾を跳ね返す位相パリィ、画面を貫く波動キャノンで部位破壊ボスと3ステージを突破せよ。',
-		badgeClass: 'text-amber-300 bg-amber-400/15 border-amber-400/35',
-		hoverClass: 'hover:border-amber-400 hover:shadow-[0_12px_30px_-12px_rgba(251,191,36,0.45)] focus-visible:border-amber-400',
-		accentTextClass: 'text-amber-300',
-		iconHoverClass: 'group-hover:text-amber-300 group-focus-visible:text-amber-300',
+		slug: "solaris-overdrive",
+		title: "SOLARIS OVERDRIVE — 閃光の横スクロール弾幕STG",
+		genre: "HORIZONTAL SHMUP",
+		description:
+			"3種の武装を切り替えてボスに挑む横スクロール弾幕シューティング。",
+		badgeClass: "text-amber-300 bg-amber-400/15 border-amber-400/35",
+		hoverClass:
+			"hover:border-amber-400 hover:shadow-[0_12px_30px_-12px_rgba(251,191,36,0.45)] focus-visible:border-amber-400",
+		accentTextClass: "text-amber-300",
+		iconHoverClass:
+			"group-hover:text-amber-300 group-focus-visible:text-amber-300",
 	},
 	{
-		slug: 'aether-valkyrie',
-		title: 'AETHER VALKYRIE — 蒼穹の弾幕シューター',
-		genre: 'BULLET-HELL SHOOTER',
-		description: 'BGM・SE・怒涛のネオンエフェクトが炸裂！集中レーザー、グレイズ覚醒、3体の多段階ボスに挑む本格縦スクロール弾幕STG。',
-		badgeClass: 'text-sky-300 bg-sky-400/15 border-sky-400/35',
-		hoverClass: 'hover:border-sky-400 hover:shadow-[0_12px_30px_-12px_rgba(56,189,248,0.45)] focus-visible:border-sky-400',
-		accentTextClass: 'text-sky-300',
-		iconHoverClass: 'group-hover:text-sky-300 group-focus-visible:text-sky-300',
+		slug: "aether-valkyrie",
+		title: "AETHER VALKYRIE — 蒼穹の弾幕シューター",
+		genre: "BULLET-HELL SHOOTER",
+		description:
+			"集中レーザーとグレイズで戦う縦スクロール弾幕シューティング。",
+		badgeClass: "text-sky-300 bg-sky-400/15 border-sky-400/35",
+		hoverClass:
+			"hover:border-sky-400 hover:shadow-[0_12px_30px_-12px_rgba(56,189,248,0.45)] focus-visible:border-sky-400",
+		accentTextClass: "text-sky-300",
+		iconHoverClass:
+			"group-hover:text-sky-300 group-focus-visible:text-sky-300",
 	},
 	{
-		slug: 'pixel-storm-breakout',
-		title: 'PIXEL STORM BREAKOUT — 超絶ブロック崩し',
-		genre: 'ARCADE BREAKOUT',
-		description: '数万個の極小ブロックを、1〜99に分裂する1ドットボールの嵐で粉砕せよ！',
-		badgeClass: 'text-sky-300 bg-sky-400/15 border-sky-400/35',
-		hoverClass: 'hover:border-sky-400 hover:shadow-[0_12px_30px_-12px_rgba(56,189,248,0.45)] focus-visible:border-sky-400',
-		accentTextClass: 'text-sky-300',
-		iconHoverClass: 'group-hover:text-sky-300 group-focus-visible:text-sky-300',
+		slug: "pixel-storm-breakout",
+		title: "PIXEL STORM BREAKOUT — 超絶ブロック崩し",
+		genre: "ARCADE BREAKOUT",
+		description: "大量の極小ブロックを分裂するボールで崩すブロック崩し。",
+		badgeClass: "text-sky-300 bg-sky-400/15 border-sky-400/35",
+		hoverClass:
+			"hover:border-sky-400 hover:shadow-[0_12px_30px_-12px_rgba(56,189,248,0.45)] focus-visible:border-sky-400",
+		accentTextClass: "text-sky-300",
+		iconHoverClass:
+			"group-hover:text-sky-300 group-focus-visible:text-sky-300",
 	},
 	{
-		slug: 'barrel-kong',
-		title: 'BARREL KONG - Retro Arcade',
-		genre: 'ARCADE ACTION',
-		description: '転がるタルをジャンプとハシゴでかわしながら頂上を目指す、レトロアーケードアクション。',
-		badgeClass: 'text-rose-300 bg-rose-400/15 border-rose-400/35',
-		hoverClass: 'hover:border-rose-400 hover:shadow-[0_12px_30px_-12px_rgba(251,113,133,0.45)] focus-visible:border-rose-400',
-		accentTextClass: 'text-rose-300',
-		iconHoverClass: 'group-hover:text-rose-300 group-focus-visible:text-rose-300',
+		slug: "barrel-kong",
+		title: "BARREL KONG - Retro Arcade",
+		genre: "ARCADE ACTION",
+		description:
+			"転がるタルをジャンプとハシゴでかわしながら頂上を目指すレトロアクション。",
+		badgeClass: "text-rose-300 bg-rose-400/15 border-rose-400/35",
+		hoverClass:
+			"hover:border-rose-400 hover:shadow-[0_12px_30px_-12px_rgba(251,113,133,0.45)] focus-visible:border-rose-400",
+		accentTextClass: "text-rose-300",
+		iconHoverClass:
+			"group-hover:text-rose-300 group-focus-visible:text-rose-300",
 	},
 	{
-		slug: 'hyper-invader',
-		title: 'HYPER INVADER',
-		genre: 'DANMAKU SHOOTER',
-		description: 'パワーアップ超強化と弾幕ボスバトルが熱い、インベーダーシューティング。',
-		badgeClass: 'text-emerald-300 bg-emerald-400/15 border-emerald-400/35',
-		hoverClass: 'hover:border-emerald-400 hover:shadow-[0_12px_30px_-12px_rgba(52,211,153,0.45)] focus-visible:border-emerald-400',
-		accentTextClass: 'text-emerald-300',
-		iconHoverClass: 'group-hover:text-emerald-300 group-focus-visible:text-emerald-300',
+		slug: "hyper-invader",
+		title: "HYPER INVADER",
+		genre: "DANMAKU SHOOTER",
+		description:
+			"パワーアップと弾幕ボス戦を備えたインベーダーシューティング。",
+		badgeClass: "text-emerald-300 bg-emerald-400/15 border-emerald-400/35",
+		hoverClass:
+			"hover:border-emerald-400 hover:shadow-[0_12px_30px_-12px_rgba(52,211,153,0.45)] focus-visible:border-emerald-400",
+		accentTextClass: "text-emerald-300",
+		iconHoverClass:
+			"group-hover:text-emerald-300 group-focus-visible:text-emerald-300",
 	},
 	{
-		slug: 'cyber-smash-tv',
-		title: 'CYBER SMASH T.V. - 2099 GAME SHOW',
-		genre: 'ARCADE SHOOTER',
-		description: '2099年のサイバーパンクTV番組を舞台にした、ネオン輝くアリーナシューティングゲーム。',
-		badgeClass: 'text-cyan-300 bg-cyan-400/15 border-cyan-400/35',
-		hoverClass: 'hover:border-cyan-400 hover:shadow-[0_12px_30px_-12px_rgba(34,211,238,0.45)] focus-visible:border-cyan-400',
-		accentTextClass: 'text-cyan-300',
-		iconHoverClass: 'group-hover:text-cyan-300 group-focus-visible:text-cyan-300',
+		slug: "cyber-smash-tv",
+		title: "CYBER SMASH T.V. - 2099 GAME SHOW",
+		genre: "ARCADE SHOOTER",
+		description:
+			"2099年のサイバーパンクTV番組を舞台にしたアリーナシューティング。",
+		badgeClass: "text-cyan-300 bg-cyan-400/15 border-cyan-400/35",
+		hoverClass:
+			"hover:border-cyan-400 hover:shadow-[0_12px_30px_-12px_rgba(34,211,238,0.45)] focus-visible:border-cyan-400",
+		accentTextClass: "text-cyan-300",
+		iconHoverClass:
+			"group-hover:text-cyan-300 group-focus-visible:text-cyan-300",
 	},
 	{
-		slug: 'mofumofu-bokun',
-		title: 'もふもふ暴君と秘密の添い寝 〜わがままメインクーンお世話日誌〜',
-		genre: 'VISUAL NOVEL',
-		description: 'わがままなメインクーン「レオ様」のご機嫌をとりながら過ごす、癒やしのお世話アドベンチャー。',
-		badgeClass: 'text-orange-300 bg-orange-400/15 border-orange-400/35',
-		hoverClass: 'hover:border-orange-400 hover:shadow-[0_12px_30px_-12px_rgba(251,146,60,0.45)] focus-visible:border-orange-400',
-		accentTextClass: 'text-orange-300',
-		iconHoverClass: 'group-hover:text-orange-300 group-focus-visible:text-orange-300',
+		slug: "mofumofu-bokun",
+		title: "もふもふ暴君と秘密の添い寝 〜わがままメインクーンお世話日誌〜",
+		genre: "VISUAL NOVEL",
+		description:
+			"わがままなメインクーン「レオ様」をお世話するビジュアルノベル。",
+		badgeClass: "text-orange-300 bg-orange-400/15 border-orange-400/35",
+		hoverClass:
+			"hover:border-orange-400 hover:shadow-[0_12px_30px_-12px_rgba(251,146,60,0.45)] focus-visible:border-orange-400",
+		accentTextClass: "text-orange-300",
+		iconHoverClass:
+			"group-hover:text-orange-300 group-focus-visible:text-orange-300",
 	},
 	{
-		slug: 'wagamama-megami',
-		title: 'わがまま女神と契約結婚！？ 〜天界の甘やかし生活〜',
-		genre: 'ROMANCE NOVEL',
-		description: '誇り高くて超わがままな美少女女神・セレスティアとの甘い天界ライフを描く恋愛ノベル。',
-		badgeClass: 'text-fuchsia-300 bg-fuchsia-400/15 border-fuchsia-400/35',
-		hoverClass: 'hover:border-fuchsia-400 hover:shadow-[0_12px_30px_-12px_rgba(232,121,249,0.45)] focus-visible:border-fuchsia-400',
-		accentTextClass: 'text-fuchsia-300',
-		iconHoverClass: 'group-hover:text-fuchsia-300 group-focus-visible:text-fuchsia-300',
+		slug: "wagamama-megami",
+		title: "わがまま女神と契約結婚！？ 〜天界の甘やかし生活〜",
+		genre: "ROMANCE NOVEL",
+		description:
+			"わがままな美少女女神・セレスティアとの生活を描く恋愛ノベル。",
+		badgeClass: "text-fuchsia-300 bg-fuchsia-400/15 border-fuchsia-400/35",
+		hoverClass:
+			"hover:border-fuchsia-400 hover:shadow-[0_12px_30px_-12px_rgba(232,121,249,0.45)] focus-visible:border-fuchsia-400",
+		accentTextClass: "text-fuchsia-300",
+		iconHoverClass:
+			"group-hover:text-fuchsia-300 group-focus-visible:text-fuchsia-300",
 	},
 	{
-		slug: 'star-kitsune',
-		title: 'STAR KITSUNE - スターキツネ',
-		genre: '3D RAIL SHOOTER',
-		description: 'レトロSF風の3Dレールシューティング。敵機を撃墜してハイスコアを目指せ。',
-		badgeClass: 'text-amber-300 bg-amber-400/15 border-amber-400/35',
-		hoverClass: 'hover:border-amber-400 hover:shadow-[0_12px_30px_-12px_rgba(251,191,36,0.45)] focus-visible:border-amber-400',
-		accentTextClass: 'text-amber-300',
-		iconHoverClass: 'group-hover:text-amber-300 group-focus-visible:text-amber-300',
+		slug: "star-kitsune",
+		title: "STAR KITSUNE - スターキツネ",
+		genre: "3D RAIL SHOOTER",
+		description:
+			"敵機を撃墜してハイスコアを目指すレトロSF風の3Dレールシューティング。",
+		badgeClass: "text-amber-300 bg-amber-400/15 border-amber-400/35",
+		hoverClass:
+			"hover:border-amber-400 hover:shadow-[0_12px_30px_-12px_rgba(251,191,36,0.45)] focus-visible:border-amber-400",
+		accentTextClass: "text-amber-300",
+		iconHoverClass:
+			"group-hover:text-amber-300 group-focus-visible:text-amber-300",
 	},
 ];
 ---
@@ -126,45 +157,46 @@ const games = [
 			</p>
 		</header>
 
-		<section class="grid grid-cols-1 gap-6 md:grid-cols-1" aria-label="ゲーム一覧">
-			{
-				games.map((game) => (
-					<a
-						href={`/games/${game.slug}/`}
-						target="_blank"
-						rel="noopener noreferrer"
-						class={`group flex flex-col rounded-2xl border border-slate-400/15 bg-gradient-to-br from-slate-900/95 to-slate-950/95 p-6 transition duration-200 hover:-translate-y-1 focus-visible:outline-none ${game.hoverClass}`}
-					>
-						<div class="mb-4 flex items-center justify-between">
-							<span
-								class={`inline-block rounded-full border px-3 py-1 text-[11px] font-bold tracking-wider ${game.badgeClass}`}
-							>
-								{game.genre}
-							</span>
-							<span
-								class={`text-lg text-slate-500 transition duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${game.iconHoverClass}`}
-								aria-hidden="true"
-							>
-								↗
-							</span>
-						</div>
+		<section
+			class="grid grid-cols-1 gap-6 md:grid-cols-1"
+			aria-label="ゲーム一覧"
+		>
+			{games.map((game) => (
+				<a
+					href={`/games/${game.slug}/`}
+					target="_blank"
+					rel="noopener noreferrer"
+					class={`group flex flex-col rounded-2xl border border-slate-400/15 bg-gradient-to-br from-slate-900/95 to-slate-950/95 p-6 transition duration-200 hover:-translate-y-1 focus-visible:outline-none ${game.hoverClass}`}
+				>
+					<div class="mb-4 flex items-center justify-between">
+						<span
+							class={`inline-block rounded-full border px-3 py-1 text-[11px] font-bold tracking-wider ${game.badgeClass}`}
+						>
+							{game.genre}
+						</span>
+						<span
+							class={`text-lg text-slate-500 transition duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${game.iconHoverClass}`}
+							aria-hidden="true"
+						>
+							↗
+						</span>
+					</div>
 
-						<h2 class="mb-3 text-lg leading-snug font-bold text-slate-50">
-							{game.title}
-						</h2>
+					<h2 class="mb-3 text-lg leading-snug font-bold text-slate-50">
+						{game.title}
+					</h2>
 
-						<p class="mb-6 flex-grow leading-relaxed text-slate-400">
-							{game.description}
-						</p>
+					<p class="mb-6 flex-grow leading-relaxed text-slate-400">
+						{game.description}
+					</p>
 
-						<div class="flex items-center justify-between border-t border-slate-400/10 pt-4 text-sm">
-							<span class={`font-semibold ${game.accentTextClass}`}>
-								ゲームプレイ
-							</span>
-						</div>
-					</a>
-				))
-			}
+					<div class="flex items-center justify-between border-t border-slate-400/10 pt-4 text-sm">
+						<span class={`font-semibold ${game.accentTextClass}`}>
+							ゲームプレイ
+						</span>
+					</div>
+				</a>
+			))}
 		</section>
 	</main>
 </Layout>

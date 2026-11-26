@@ -125,7 +125,7 @@ import '../../../games/<slug>/style.css';
 	slug: '<slug>',
 	title: 'ゲームタイトル',
 	genre: 'ARCADE SHOOTER', // 大文字英語のジャンル名
-	description: 'ゲームの概要を1〜2文で記載。',
+	description: 'どんなゲームかをシンプルに1文で記載。',
 	badgeClass: 'text-cyan-300 bg-cyan-400/15 border-cyan-400/35',
 	hoverClass: 'hover:border-cyan-400 hover:shadow-[0_12px_30px_-12px_rgba(34,211,238,0.45)] focus-visible:border-cyan-400',
 	accentTextClass: 'text-cyan-300',
