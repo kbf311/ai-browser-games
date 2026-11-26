@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEON BREACH // Browser 3D FPS</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="game-container"></div>
+
+  <!-- Damage & Low HP Vignette -->
+  <div id="damage-overlay"></div>
+  <div id="heal-overlay"></div>
+
+  <!-- Sniper Scope Overlay -->
+  <div id="scope-overlay" class="hidden">
+    <div class="scope-ring"></div>
+    <div class="scope-line-h"></div>
+    <div class="scope-line-v"></div>
+    <div class="scope-dot"></div>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <!-- Top Left: Minimap & Wave -->
+    <div class="hud-top-left">
+      <div class="minimap-wrap">
+        <canvas id="minimap" width="150" height="150"></canvas>
+        <div class="minimap-label">RADAR</div>
+      </div>
+      <div class="wave-box">
+        <div class="wave-title">WAVE <span id="wave-num">1</span></div>
+        <div class="enemy-count">HOSTILES: <span id="enemy-left">0</span></div>
+      </div>
+    </div>
+
+    <!-- Top Center: Banner -->
+    <div id="wave-banner" class="hidden">WAVE 1</div>
+
+    <!-- Top Right: Score & Kill Feed -->
+    <div class="hud-top-right">
+      <div class="score-box">
+        <div class="score-label">SCORE</div>
+        <div id="score-val" class="score-value">0</div>
+        <div id="combo-badge" class="combo-badge hidden">x1 COMBO</div>
+      </div>
+      <div id="kill-feed" class="kill-feed"></div>
+    </div>
+
+    <!-- Center: Crosshair & Hitmarker -->
+    <div id="crosshair">
+      <div class="ch-line ch-top"></div>
+      <div class="ch-line ch-bottom"></div>
+      <div class="ch-line ch-left"></div>
+      <div class="ch-line ch-right"></div>
+      <div class="ch-dot"></div>
+    </div>
+    <div id="hitmarker" class="hidden">
+      <div class="hm-line hm-tl"></div>
+      <div class="hm-line hm-tr"></div>
+      <div class="hm-line hm-bl"></div>
+      <div class="hm-line hm-br"></div>
+    </div>
+    <div id="headshot-text" class="hidden">HEADSHOT!</div>
+    <div id="reload-prompt" class="hidden">RELOADING...</div>
+
+    <!-- Bottom Left: Health & Shield -->
+    <div class="hud-bottom-left">
+      <div class="vital-row">
+        <span class="vital-label shield-color">SHD</span>
+        <div class="bar-bg">
+          <div id="shield-bar" class="bar-fill shield-fill" style="width: 100%"></div>
+        </div>
+        <span id="shield-val" class="vital-num shield-color">50</span>
+      </div>
+      <div class="vital-row">
+        <span class="vital-label hp-color">HP</span>
+        <div class="bar-bg">
+          <div id="hp-bar" class="bar-fill hp-fill" style="width: 100%"></div>
+        </div>
+        <span id="hp-val" class="vital-num hp-color">100</span>
+      </div>
+    </div>
+
+    <!-- Bottom Right: Weapon & Ammo -->
+    <div class="hud-bottom-right">
+      <div class="weapon-slots">
+        <div class="slot active" data-slot="0"><span class="slot-key">1</span> PULSE AR</div>
+        <div class="slot" data-slot="1"><span class="slot-key">2</span> SCATTER SG</div>
+        <div class="slot" data-slot="2"><span class="slot-key">3</span> RAIL LANCE</div>
+      </div>
+      <div class="ammo-panel">
+        <div id="weapon-name" class="weapon-name">PULSE RIFLE</div>
+        <div class="ammo-numbers">
+          <span id="ammo-cur">30</span>
+          <span class="ammo-sep">/</span>
+          <span id="ammo-max">30</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Start Menu -->
+  <div id="start-screen" class="overlay">
+    <div class="menu-card">
+      <div class="game-badge">BROWSER 3D FPS</div>
+      <h1 class="game-title">NEON <span>BREACH</span></h1>
+      <p class="game-subtitle">サイバーアリーナで迫りくるドローン＆メックのウェーブを撃破せよ</p>
+
+      <div class="high-score-bar">
+        BEST SCORE: <span id="best-score">0</span>
+      </div>
+
+      <div class="controls-grid">
+        <div class="ctrl-item"><kbd>W A S D</kbd> 移動</div>
+        <div class="ctrl-item"><kbd>Mouse</kbd> 視点移動</div>
+        <div class="ctrl-item"><kbd>左クリック</kbd> 射撃</div>
+        <div class="ctrl-item"><kbd>右クリック</kbd> エイム / ズーム</div>
+        <div class="ctrl-item"><kbd>Space</kbd> ジャンプ</div>
+        <div class="ctrl-item"><kbd>Shift</kbd> スプリント</div>
+        <div class="ctrl-item"><kbd>R</kbd> リロード</div>
+        <div class="ctrl-item"><kbd>1 / 2 / 3</kbd> 武器切替</div>
+      </div>
+
+      <div class="settings-row">
+        <label>
+          マウス感度: <span id="sens-val">1.0</span>
+          <input type="range" id="sens-slider" min="0.2" max="3.0" step="0.1" value="1.0" />
+        </label>
+        <label>
+          効果音:
+          <input type="checkbox" id="sound-toggle" checked /> ON
+        </label>
+      </div>
+
+      <button id="start-btn" class="primary-btn">MISSION START</button>
+    </div>
+  </div>
+
+  <!-- Pause Menu -->
+  <div id="pause-screen" class="overlay hidden">
+    <div class="menu-card compact">
+      <h2 class="menu-heading">PAUSED</h2>
+      <div class="settings-row">
+        <label>
+          マウス感度: <span id="pause-sens-val">1.0</span>
+          <input type="range" id="pause-sens-slider" min="0.2" max="3.0" step="0.1" value="1.0" />
+        </label>
+        <label>
+          効果音:
+          <input type="checkbox" id="pause-sound-toggle" checked /> ON
+        </label>
+      </div>
+      <div class="btn-group">
+        <button id="resume-btn" class="primary-btn">RESUME</button>
+        <button id="restart-btn" class="secondary-btn">RESTART</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Screen -->
+  <div id="gameover-screen" class="overlay hidden">
+    <div class="menu-card compact">
+      <div class="gameover-tag">SYSTEM OFFLINE</div>
+      <h2 class="menu-heading danger">MISSION FAILED</h2>
+      <div id="new-record-badge" class="record-badge hidden">NEW HIGH SCORE!</div>
+
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-label">SCORE</div>
+          <div id="final-score" class="stat-val">0</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">WAVE</div>
+          <div id="final-wave" class="stat-val">1</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">KILLS</div>
+          <div id="final-kills" class="stat-val">0</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">HEADSHOTS</div>
+          <div id="final-hs" class="stat-val">0</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">ACCURACY</div>
+          <div id="final-acc" class="stat-val">0%</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">BEST SCORE</div>
+          <div id="final-best" class="stat-val">0</div>
+        </div>
+      </div>
+
+      <button id="retry-btn" class="primary-btn">PLAY AGAIN</button>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

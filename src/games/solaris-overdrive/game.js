@@ -44,8 +44,8 @@
   // Weapon defs
   const WEAPONS = [
     { id: 'vulcan', name: 'VULCAN', jp: '拡散バルカン', color: '#38bdf8' },
-    { id: 'laser',  name: 'RAIL-LASER', jp: '貫通レーザー', color: '#fbbf24' },
-    { id: 'drone',  name: 'ORBITAL', jp: '追尾ドローン', color: '#c084fc' },
+    { id: 'laser', name: 'RAIL-LASER', jp: '貫通レーザー', color: '#fbbf24' },
+    { id: 'drone', name: 'ORBITAL', jp: '追尾ドローン', color: '#c084fc' },
   ];
 
   // Stages
@@ -130,9 +130,6 @@
 
   // Input
   const keys = new Set();
-  let pointerActive = false;
-  let pointerX = 160;
-  let pointerY = H / 2;
   let autoFire = true;
 
   // Global Game State
@@ -267,8 +264,8 @@
       drones: [
         { x: 110, y: H / 2 - 36, angle: 0 },
         { x: 110, y: H / 2 + 36, angle: 0 },
-        { x: 85,  y: H / 2 - 60, angle: 0 },
-        { x: 85,  y: H / 2 + 60, angle: 0 },
+        { x: 85, y: H / 2 - 60, angle: 0 },
+        { x: 85, y: H / 2 + 60, angle: 0 },
       ],
     };
   }
@@ -609,7 +606,7 @@
       accent2: st.accent2,
       parts: [
         { id: 'top', ox: -18, oy: -82, r: 28, hp: partHp, maxHp: partHp, alive: true, hitFlash: 0, fireCd: 1.2 },
-        { id: 'bot', ox: -18, oy: 82,  r: 28, hp: partHp, maxHp: partHp, alive: true, hitFlash: 0, fireCd: 1.6 },
+        { id: 'bot', ox: -18, oy: 82, r: 28, hp: partHp, maxHp: partHp, alive: true, hitFlash: 0, fireCd: 1.6 },
       ],
     };
     audio.playBgm('boss');
@@ -873,6 +870,12 @@
     parryCount = 0;
     killsCount = 0;
     maxMultReached = 1.0;
+    shakeTime = 0;
+    shakeMag = 0;
+    flashAlpha = 0;
+    rgbSplitTimer = 0;
+    hitstopTimer = 0;
+    slowMoTimer = 0;
     player = createPlayer();
     startStage(0);
     state = 'PLAYING';
@@ -926,9 +929,9 @@
   function computeRank() {
     const perf = score + parryCount * 1200 + grazeCount * 180 + (player ? player.shield * 8000 : 0);
     if (perf >= 420000) return { grade: 'S+', color: '#fef08a', title: 'SOLARIS LEGEND' };
-    if (perf >= 260000) return { grade: 'S',  color: '#38bdf8', title: 'GALACTIC ACE' };
-    if (perf >= 150000) return { grade: 'A',  color: '#34d399', title: 'ELITE VANGUARD' };
-    if (perf >= 75000)  return { grade: 'B',  color: '#c084fc', title: 'STAR PILOT' };
+    if (perf >= 260000) return { grade: 'S', color: '#38bdf8', title: 'GALACTIC ACE' };
+    if (perf >= 150000) return { grade: 'A', color: '#34d399', title: 'ELITE VANGUARD' };
+    if (perf >= 75000) return { grade: 'B', color: '#c084fc', title: 'STAR PILOT' };
     return { grade: 'C', color: '#94a3b8', title: 'SURVIVOR' };
   }
 
@@ -941,7 +944,19 @@
     updateBackground(rawDt * bgSpd);
 
     if (state !== 'PLAYING') {
-      updateParticles(rawDt);
+      if (state !== 'PAUSED') {
+        if (shakeTime > 0) {
+          shakeTime -= rawDt;
+          if (shakeTime <= 0) {
+            shakeTime = 0;
+            shakeMag = 0;
+          }
+        }
+        if (flashAlpha > 0) flashAlpha = Math.max(0, flashAlpha - rawDt * 1.6);
+        if (rgbSplitTimer > 0) rgbSplitTimer = Math.max(0, rgbSplitTimer - rawDt);
+        if (bannerTimer > 0) bannerTimer = Math.max(0, bannerTimer - rawDt);
+        updateParticles(rawDt);
+      }
       return;
     }
 
@@ -1015,6 +1030,8 @@
           localStorage.setItem(STORAGE_KEY, String(hiScore));
         }
         stageClearStats = { stageBonus, noMiss: noMissStage };
+        shakeTime = 0;
+        shakeMag = 0;
         audio.playStageClear();
 
         if (stageIdx < STAGES.length - 1) {
@@ -1135,26 +1152,11 @@
       if (keys.has('ArrowUp') || keys.has('KeyW')) my -= 1;
 
       if (mx !== 0 || my !== 0) {
-        pointerActive = false;
         const len = Math.hypot(mx, my);
         p.vx = (mx / len) * baseSpeed;
         p.vy = (my / len) * baseSpeed;
         p.x = clamp(p.x + p.vx * dt, 26, W - 36);
         p.y = clamp(p.y + p.vy * dt, 26, H - 26);
-      } else if (pointerActive) {
-        const dx = pointerX - p.x;
-        const dy = pointerY - p.y;
-        const d = Math.hypot(dx, dy);
-        if (d > 3) {
-          const step = Math.min(d, baseSpeed * 1.25 * dt);
-          p.vx = (dx / d) * (step / Math.max(dt, 0.001));
-          p.vy = (dy / d) * (step / Math.max(dt, 0.001));
-          p.x = clamp(p.x + (dx / d) * step, 26, W - 36);
-          p.y = clamp(p.y + (dy / d) * step, 26, H - 26);
-        } else {
-          p.vx = 0;
-          p.vy = 0;
-        }
       } else {
         p.vx *= 0.8;
         p.vy *= 0.8;
@@ -1863,8 +1865,15 @@
   function render() {
     ctx.save();
 
-    // Screen Shake
-    if (shakeTime > 0 && shakeMag > 0) {
+    // Screen Shake (game world only)
+    if (
+      state !== 'PAUSED' &&
+      state !== 'TITLE' &&
+      state !== 'UPGRADE' &&
+      state !== 'VICTORY' &&
+      shakeTime > 0 &&
+      shakeMag > 0
+    ) {
       const sx = (Math.random() * 2 - 1) * shakeMag;
       const sy = (Math.random() * 2 - 1) * shakeMag;
       ctx.translate(sx, sy);
@@ -1922,13 +1931,14 @@
       ctx.globalAlpha = 1;
     }
 
+    // End screen shake transform before drawing static overlays
+    ctx.restore();
+
     // Overlays
     if (state === 'PAUSED') drawPauseOverlay();
     else if (state === 'UPGRADE') drawUpgradeOverlay();
     else if (state === 'VICTORY') drawEndOverlay(true);
     else if (state === 'GAME_OVER') drawEndOverlay(false);
-
-    ctx.restore();
   }
 
   function drawBackground() {
@@ -2853,10 +2863,10 @@
     // Feature badges at bottom
     ctx.font = '600 12px "Segoe UI", sans-serif';
     ctx.fillStyle = '#94a3b8';
-    ctx.fillText('操作: [WASD / 矢印 / マウスドラッグ] 移動   [1/2/3 / Q] 武装切替   [SHIFT / 右クリック] 位相ダッシュ＆弾パリィ   [SPACE] 波動キャノン', W / 2, 452);
+    ctx.fillText('操作: [WASD / 矢印] 移動   [1/2/3 / Q] 武装切替   [SHIFT / E] 位相ダッシュ＆弾パリィ   [SPACE / X] 波動キャノン', W / 2, 452);
     ctx.fillStyle = '#fbbf24';
     ctx.font = '700 13px monospace';
-    ctx.fillText(`HIGH SCORE: ${hiScore.toLocaleString()}   |   [ENTER] / CLICK TO START`, W / 2, 488);
+    ctx.fillText(`HIGH SCORE: ${hiScore.toLocaleString()}   |   [←→] 難易度選択   [ENTER / SPACE] START`, W / 2, 488);
 
     ctx.restore();
   }
@@ -2895,7 +2905,7 @@
 
     ctx.font = '700 16px "Segoe UI", sans-serif';
     ctx.fillStyle = '#f8fafc';
-    ctx.fillText('次ステージへ向けた機体強化を選択してください（クリック または [1][2][3]）', W / 2, 168);
+    ctx.fillText('次ステージへ向けた機体強化を選択してください（[1] [2] [3] キー）', W / 2, 168);
 
     const cw = 262;
     const ch = 190;
@@ -3007,7 +3017,7 @@
 
     // Buttons
     const b1 = { x: W / 2 - 220, y: 392, w: 205, h: 48 };
-    const b2 = { x: W / 2 + 15,  y: 392, w: 205, h: 48 };
+    const b2 = { x: W / 2 + 15, y: 392, w: 205, h: 48 };
 
     ctx.fillStyle = '#0284c7';
     ctx.beginPath();
@@ -3015,7 +3025,7 @@
     ctx.fill();
     ctx.fillStyle = '#ffffff';
     ctx.font = '900 16px "Segoe UI", sans-serif';
-    ctx.fillText('↻ RETRY MISSION', b1.x + b1.w / 2, b1.y + 30);
+    ctx.fillText('[ENTER] RETRY', b1.x + b1.w / 2, b1.y + 30);
 
     ctx.fillStyle = 'rgba(30, 41, 59, 0.95)';
     ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
@@ -3025,7 +3035,7 @@
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#e2e8f0';
-    ctx.fillText('TITLE SCREEN', b2.x + b2.w / 2, b2.y + 30);
+    ctx.fillText('[ESC] TITLE', b2.x + b2.w / 2, b2.y + 30);
 
     uiRects.push({ ...b1, onClick: () => startNewGame() });
     uiRects.push({
@@ -3066,8 +3076,8 @@
       hudPowerLv.textContent = `LV.${player.powerLv}`;
 
       wpillVulcan.className = 'wpill' + (player.weaponIdx === 0 ? ' active-vulcan' : '');
-      wpillLaser.className  = 'wpill' + (player.weaponIdx === 1 ? ' active-laser' : '');
-      wpillDrone.className  = 'wpill' + (player.weaponIdx === 2 ? ' active-drone' : '');
+      wpillLaser.className = 'wpill' + (player.weaponIdx === 1 ? ' active-laser' : '');
+      wpillDrone.className = 'wpill' + (player.weaponIdx === 2 ? ' active-drone' : '');
 
       // Shield pips
       let html = '';
@@ -3124,6 +3134,11 @@
 
     if (state === 'GAME_OVER' || state === 'VICTORY') {
       if (code === 'Enter' || code === 'Space') startNewGame();
+      else if (code === 'Escape' || code === 'KeyT') {
+        state = 'TITLE';
+        stageIdx = 0;
+        audio.playBgm('title');
+      }
       return;
     }
 
@@ -3147,50 +3162,16 @@
   });
 
   canvas.addEventListener('pointerdown', (e) => {
+    if (state === 'PLAYING') return;
     audio.init();
     const pos = getCanvasCoords(e);
-    if (e.button === 2) {
-      triggerPhaseDash();
-      return;
-    }
-
-    // Check clickable overlay buttons
     for (const r of uiRects) {
       if (pos.x >= r.x && pos.x <= r.x + r.w && pos.y >= r.y && pos.y <= r.y + r.h) {
         r.onClick();
         return;
       }
     }
-
-    if (state === 'PLAYING') {
-      pointerActive = true;
-      pointerX = pos.x;
-      pointerY = pos.y;
-    }
   });
-
-  canvas.addEventListener('pointermove', (e) => {
-    const pos = getCanvasCoords(e);
-    if (state === 'UPGRADE') {
-      upgradeHoverIdx = -1;
-      uiRects.forEach((r, idx) => {
-        if (pos.x >= r.x && pos.x <= r.x + r.w && pos.y >= r.y && pos.y <= r.y + r.h) {
-          upgradeHoverIdx = idx;
-        }
-      });
-    }
-    if (state === 'PLAYING' && (e.buttons & 1 || e.pointerType === 'touch')) {
-      pointerActive = true;
-      pointerX = pos.x;
-      pointerY = pos.y;
-    }
-  });
-
-  canvas.addEventListener('pointerup', () => {
-    pointerActive = false;
-  });
-
-  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
   // HUD Button bindings
   function togglePause() {
