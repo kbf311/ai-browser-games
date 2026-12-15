@@ -1,0 +1,172 @@
+---
+import "../../../games/super-pixel-kingdom/style.css";
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <title>SUPER PIXEL KINGDOM — スーパー・ピクセル・キングダム</title>
+  </head>
+  <body>
+    <div class="arcade-shell">
+      <header class="top-bar">
+        <div class="brand">SUPER PIXEL KINGDOM (1-1 〜 8-4)</div>
+        <div class="top-actions">
+          <button type="button" id="btn-select-top" class="mini-btn">
+            WORLD SELECT
+          </button>
+          <button type="button" id="btn-pause-top" class="mini-btn">
+            PAUSE
+          </button>
+          <button type="button" id="btn-mute" class="mini-btn">
+            🔊 SOUND
+          </button>
+        </div>
+      </header>
+
+      <main class="stage-frame">
+        <canvas id="game-canvas" width="480" height="270"></canvas>
+
+        <!-- Title Overlay -->
+        <div id="overlay-title" class="overlay">
+          <div class="title-card">
+            <h1>SUPER PIXEL KINGDOM</h1>
+            <p>WORLD 1-1 TO 8-4 RETRO JUMP ACTION</p>
+          </div>
+          <div id="title-stats" class="stats-line">
+            HI-SCORE 000000 | CLEARED 0 / 32
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btn-start" class="primary-btn">
+              START 1-1
+            </button>
+            <button type="button" id="btn-open-select" class="secondary-btn">
+              WORLD SELECT (1-1〜8-4)
+            </button>
+          </div>
+          <div class="controls-hint">
+            移動: ←→ / A D ・ しゃがみ: ↓ / S ・ ジャンプ: Space / Z / K ・
+            ダッシュ & ファイア: Shift / X / J ・ ポーズ: Esc / P
+          </div>
+        </div>
+
+        <!-- World Select Overlay -->
+        <div id="overlay-select" class="overlay hidden">
+          <div class="select-panel">
+            <div class="select-header">
+              <h2>WORLD SELECT (1-1 〜 8-4)</h2>
+              <button type="button" id="btn-close-select" class="mini-btn">
+                CLOSE
+              </button>
+            </div>
+            <div id="stage-grid" class="stage-grid"></div>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div id="overlay-pause" class="overlay hidden">
+          <div class="modal-box">
+            <h2>PAUSED</h2>
+            <p>冒険を一時停止しています。</p>
+            <div class="btn-row">
+              <button type="button" id="btn-resume" class="primary-btn">
+                RESUME
+              </button>
+              <button
+                type="button"
+                id="btn-restart-stage"
+                class="secondary-btn"
+              >
+                RETRY
+              </button>
+              <button type="button" id="btn-pause-select" class="secondary-btn">
+                WORLD SELECT
+              </button>
+              <button type="button" id="btn-pause-title" class="secondary-btn">
+                TITLE
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div id="overlay-gameover" class="overlay hidden">
+          <div class="modal-box">
+            <h2>GAME OVER</h2>
+            <p>残機が尽きました。現在のワールドの最初から再挑戦できます。</p>
+            <div class="btn-row">
+              <button type="button" id="btn-continue" class="primary-btn">
+                CONTINUE WORLD
+              </button>
+              <button
+                type="button"
+                id="btn-gameover-title"
+                class="secondary-btn"
+              >
+                TITLE
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ending Overlay -->
+        <div id="overlay-ending" class="overlay hidden">
+          <div class="modal-box">
+            <h2>CONGRATULATIONS!</h2>
+            <p>
+              魔王キング・ドラゴを打ち倒し、全8ワールドの平和を取り戻しました！
+              <br />
+              <strong id="ending-score"></strong>
+            </p>
+            <div class="btn-row">
+              <button type="button" id="btn-ending-title" class="primary-btn">
+                BACK TO TITLE
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <footer class="footer-controls">
+        <span>
+          ←→/AD: 移動 | ↓/S: しゃがみ | Space/Z: ジャンプ | Shift/X:
+          ダッシュ・ファイア
+        </span>
+        <span>全32ステージ（草原・地下・水中・氷原・城ボス戦）</span>
+      </footer>
+
+      <div class="touch-pad" aria-label="Touch Controls">
+        <div class="dpad">
+          <button type="button" class="t-btn" data-action="left">
+            ◀
+          </button>
+          <button type="button" class="t-btn" data-action="down">
+            ▼
+          </button>
+          <button type="button" class="t-btn" data-action="right">
+            ▶
+          </button>
+        </div>
+        <div class="ab-pad">
+          <button type="button" class="t-btn run-btn" data-action="run">
+            B DASH
+          </button>
+          <button type="button" class="t-btn jump-btn" data-action="jump">
+            A JUMP
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      import "../../../games/super-pixel-kingdom/js/main.js";
+    </script>
+  </body>
+</html>
